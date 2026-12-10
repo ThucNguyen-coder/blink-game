@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Đóng gói (PyInstaller)
+build/
+dist/
+
+# Dữ liệu sinh ra khi chơi / kiểm tra trên từng máy
+highscore.json
+ket_qua_kiem_tra.csv
+save_data.json
+playtest_logs/
+
+# Hệ điều hành / trình soạn thảo
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Blender tự tạo file backup
+*.blend1
+*.blend2

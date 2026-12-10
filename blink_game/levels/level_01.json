@@ -1,0 +1,31 @@
+{
+  "unit_px": 64,
+  "objects": [
+    {"type": "start", "name": "start", "left": 1.5, "top": 5.3, "width": 0.6, "height": 1},
+
+    {"type": "ground", "name": "ground_01", "left": 0, "top": 4, "width": 12, "height": 4},
+    {"type": "grass", "name": "grass_01", "left": 0, "top": 4.3, "width": 12, "height": 0.3},
+
+    {"type": "water", "name": "water_01", "left": 12, "top": 3, "width": 3, "height": 3},
+
+    {"type": "ground", "name": "ground_02", "left": 15, "top": 4, "width": 10, "height": 4},
+    {"type": "grass", "name": "grass_02", "left": 15, "top": 4.3, "width": 10, "height": 0.3},
+    {"type": "spike", "name": "spike_01", "left": 20, "top": 4.8, "width": 1, "height": 0.5},
+    {"type": "checkpoint", "name": "checkpoint_01", "left": 22.5, "top": 5.8, "width": 0.3, "height": 1.5},
+
+    {"type": "water", "name": "water_02", "left": 25, "top": 3, "width": 3, "height": 3},
+
+    {"type": "ground", "name": "ground_03", "left": 28, "top": 5, "width": 9, "height": 5},
+    {"type": "grass", "name": "grass_03", "left": 28, "top": 5.3, "width": 9, "height": 0.3},
+
+    {"type": "water", "name": "water_03", "left": 37, "top": 3, "width": 3.5, "height": 3},
+
+    {"type": "ground", "name": "ground_04", "left": 40.5, "top": 4, "width": 22, "height": 4},
+    {"type": "grass", "name": "grass_04", "left": 40.5, "top": 4.3, "width": 22, "height": 0.3},
+    {"type": "spike", "name": "spike_02", "left": 46, "top": 4.8, "width": 1, "height": 0.5},
+    {"type": "checkpoint", "name": "checkpoint_02", "left": 49, "top": 5.8, "width": 0.3, "height": 1.5},
+    {"type": "spike", "name": "spike_03", "left": 53, "top": 4.8, "width": 1.5, "height": 0.5},
+
+    {"type": "goal", "name": "goal", "left": 59, "top": 6.3, "width": 0.5, "height": 2}
+  ]
+}
