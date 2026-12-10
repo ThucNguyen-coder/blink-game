@@ -38,19 +38,25 @@ Hình webcam chỉ được xử lý ngay trên máy, không lưu lại và khô
 | `blink_detector.py` | Bộ nhận diện mắt (chép từ `blink_prototype`, từ giờ sửa ở đây) |
 | `calibration.py` | Màn hình hiệu chỉnh mắt và tiếng bíp |
 | `models/face_landmarker.task` | Model AI nhận diện khuôn mặt của Google MediaPipe |
-| `level.py` | Đọc màn chơi từ JSON (định dạng script Blender xuất ra), đổi toạ độ Blender sang pixel, vẽ tạm |
-| `player.py` | Nhân vật: tự chạy, trọng lực, nhảy, va chạm |
+| `level.py` | Đọc màn chơi từ JSON (định dạng script Blender xuất ra), đổi toạ độ Blender sang pixel, vẽ bằng ô ghép |
+| `player.py` | Nhân vật: tự chạy, trọng lực, nhảy, va chạm, hoạt ảnh (run/jump/fall/land/dead) |
+| `assets.py` | Nạp ảnh PNG trong `assets/` (có cache). Thiếu file thì tự vẽ ảnh tạm bằng code |
+| `background.py` | Nền parallax 3 lớp: trời, núi xa, đồi gần |
+| `assets/HUONG_DAN_ANH.md` | **Dành cho Dev 2**: danh sách ảnh cần render, kích thước, thiết lập camera Blender |
+| `tools/make_placeholder_assets.py` | Xuất ảnh tạm ra `assets/_mau/` để xem mẫu kích thước |
+| `tools/chup_man_hinh.py` | Chụp màn hình game không cần cửa sổ (vào `screenshots/`) và đo thời gian vẽ 1 khung |
 | `world.py` | Luật chơi: chết, hồi sinh, checkpoint, qua màn. **Không vẽ gì**, nên test được không cần cửa sổ |
 | `main.py` | Cửa sổ, camera, vẽ, chữ |
 | `levels/level_01.json` | Màn chơi mẫu: 3 hố nước, 3 cụm gai, 2 checkpoint, 1 bậc cao |
 | `test_gameplay.py` | Kiểm thử luật chơi, gồm một bot tự chơi hết màn |
+| `test_assets.py` | Kiểm thử phần ảnh: thiếu ảnh vẫn chạy, có ảnh thì dùng, hoạt ảnh đổi trạng thái đúng |
 | `test_eye_input.py` | Kiểm thử điều khiển bằng mắt với webcam giả (khoảng 10 giây) |
 | `test_gestures.py` | Kiểm thử logic nhận diện cử chỉ mắt |
 
-Chạy cả 3 bộ kiểm thử sau mỗi lần sửa code:
+Chạy cả 4 bộ kiểm thử sau mỗi lần sửa code:
 
 ```powershell
-python test_gameplay.py; python test_eye_input.py; python test_gestures.py
+python test_gameplay.py; python test_assets.py; python test_eye_input.py; python test_gestures.py
 ```
 
 ## Ý tưởng thiết kế quan trọng

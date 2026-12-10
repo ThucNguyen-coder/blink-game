@@ -14,13 +14,18 @@
 #   checkpoint     : điểm hồi sinh
 #   start          : vị trí bắt đầu
 #   goal           : cờ đích
+#
+# Phần vẽ dùng ảnh trong assets/ (xem assets.py và assets/HUONG_DAN_ANH.md).
 # ============================================================
 
 import json
+import math
 
 import pygame
 
-from settings import HEIGHT, UNIT_PX, COLORS
+import assets
+from background import ParallaxBackground
+from settings import HEIGHT, UNIT_PX
 
 SOLID_TYPES = {"ground", "grass"}
 HAZARD_TYPES = {"water", "spike"}
@@ -57,6 +62,10 @@ class Level:
         self.goal = goals[0]
         self.width = max(o.rect.right for o in self.objects)
 
+        # Phần vẽ: nền parallax + bộ nhớ đệm ảnh đã ghép của từng khối
+        self.background = ParallaxBackground()
+        self._sprites = {}
+
     def to_rect(self, left, top, width, height):
         """Đổi toạ độ Blender (đơn vị, Z lên) sang pygame.Rect (pixel, y xuống)."""
         x = left * self.unit
@@ -71,18 +80,36 @@ class Level:
         return obj.rect
 
     # ------------------------------------------------------------
-    # Vẽ tạm bằng hình khối. Khi có ảnh PNG từ Blender thì thay phần này.
+    # Vẽ bằng ảnh (assets.py). Thiếu file PNG thì assets.py tự vẽ ảnh tạm.
+    #
+    # Quy ước ghép ô (chi tiết trong assets/HUONG_DAN_ANH.md):
+    #   ground : lặp ô 64x64 kín khối, cột đầu dùng ground_left, cột cuối ground_right
+    #   grass  : lặp ô 64x32 theo chiều ngang, căn mép trên; phần dưới lớp cỏ
+    #            (răng cưa) được phép thò xuống phủ lên đất
+    #   water  : hàng trên cùng là mặt nước có sóng (nhiều khung), bên dưới water_deep
+    #   spike  : lặp ô 32x32 theo chiều ngang, căn đáy
+    #   checkpoint, goal : 1 ảnh, căn giữa-đáy với khối trong màn chơi
+    # Các khối tĩnh được ghép sẵn thành 1 ảnh ở lần vẽ đầu, sau đó chỉ cần 1 lệnh blit.
     # ------------------------------------------------------------
-    def draw(self, screen, camera_x, debug=False):
-        order = ["water", "ground", "grass", "spike", "checkpoint", "goal"]
-        for kind in order:
+    DRAW_ORDER = ["water", "ground", "grass", "spike", "checkpoint", "goal"]
+    WATER_FPS = 8
+
+    def draw(self, screen, camera_x, debug=False, t=None):
+        """t: thời gian (giây) cho hoạt ảnh nước; bỏ trống thì lấy đồng hồ của pygame."""
+        if t is None:
+            t = pygame.time.get_ticks() / 1000
+        self.background.draw(screen, camera_x)
+
+        sw = screen.get_width()
+        for kind in self.DRAW_ORDER:
             for o in self.objects:
                 if o.kind != kind:
                     continue
-                r = o.rect.move(-camera_x, 0)
-                if r.right < 0 or r.left > screen.get_width():
+                img, (ox, oy) = self.sprite_for(o, t)
+                x = o.rect.x - camera_x + ox
+                if x + img.get_width() < 0 or x > sw:
                     continue   # ngoài màn hình thì khỏi vẽ
-                self.draw_object(screen, o, r)
+                screen.blit(img, (x, o.rect.y + oy))
 
         if debug:   # F1: hiện khung va chạm thật
             for r in self.solids:
@@ -90,19 +117,60 @@ class Level:
             for r in self.hazards:
                 pygame.draw.rect(screen, (255, 0, 0), r.move(-camera_x, 0), 1)
 
-    @staticmethod
-    def draw_object(screen, o, r):
-        color = COLORS[o.kind]
-        if o.kind == "spike":
-            n = max(1, r.width // 16)   # vẽ một hàng tam giác nhọn
-            w = r.width / n
-            for i in range(n):
-                pts = [(r.left + i * w, r.bottom), (r.left + (i + 0.5) * w, r.top),
-                       (r.left + (i + 1) * w, r.bottom)]
-                pygame.draw.polygon(screen, color, pts)
-        elif o.kind in ("checkpoint", "goal"):
-            pygame.draw.line(screen, (60, 60, 60), r.midbottom, (r.centerx, r.top), 4)
-            flag = [(r.centerx, r.top), (r.centerx + 36, r.top + 14), (r.centerx, r.top + 28)]
-            pygame.draw.polygon(screen, color, flag)
-        else:
-            pygame.draw.rect(screen, color, r)
+    def sprite_for(self, o, t):
+        """Ảnh đã ghép sẵn của 1 khối + độ lệch (x, y) so với góc trên-trái của khối."""
+        frame = 0
+        if o.kind == "water":
+            frame = int(t * self.WATER_FPS) % len(assets.frames("tiles/water"))
+        key = (id(o), frame)
+        if key not in self._sprites:
+            self._sprites[key] = build_sprite(o, frame)
+        return self._sprites[key]
+
+
+def _tile_row(surf, y, tiles, width):
+    """Lặp ô giữa hết chiều ngang, rồi đè ô mép trái/phải (nếu có) lên 2 đầu.
+    Ô mép phải đặt sát mép phải, nên khối rộng lẻ (VD 3.5 đơn vị) vẫn có mép đẹp."""
+    mid, left, right = tiles
+    for x in range(0, width, mid.get_width()):
+        surf.blit(mid, (x, y))
+    if left is not None:
+        surf.blit(left, (0, y))
+    if right is not None:
+        surf.blit(right, (width - right.get_width(), y))
+
+
+def build_sprite(o, frame=0):
+    w, h = o.rect.size
+    if o.kind in ("checkpoint", "goal"):
+        img = assets.image(f"objects/{o.kind}.png")
+        return img, (w // 2 - img.get_width() // 2, h - img.get_height())
+
+    if o.kind == "spike":
+        tile = assets.image("objects/spike.png")
+        sh = max(h, tile.get_height())
+        surf = pygame.Surface((w, sh), pygame.SRCALPHA)
+        _tile_row(surf, sh - tile.get_height(), (tile, None, None), w)
+        return assets._finish(surf), (0, h - sh)
+
+    if o.kind == "grass":
+        tiles = assets.tile_set("grass")
+        th = tiles[0].get_height()
+        rows = max(1, math.ceil(h / th))
+        surf = pygame.Surface((w, rows * th), pygame.SRCALPHA)   # được thò xuống dưới khối
+        for row in range(rows):
+            _tile_row(surf, row * th, tiles, w)
+        return assets._finish(surf), (0, 0)
+
+    surf = pygame.Surface((w, h), pygame.SRCALPHA)               # cắt gọn trong khối
+    if o.kind == "water":
+        top = assets.frames("tiles/water")[frame]
+        deep = (assets.image("tiles/water_deep.png"), None, None)
+        _tile_row(surf, 0, (top, None, None), w)
+        for y in range(top.get_height(), h, deep[0].get_height()):
+            _tile_row(surf, y, deep, w)
+    else:   # ground (và loại khối đặc mới nếu có ảnh tiles/<loại>.png)
+        tiles = assets.tile_set(o.kind)
+        for y in range(0, h, tiles[0].get_height()):
+            _tile_row(surf, y, tiles, w)
+    return assets._finish(surf), (0, 0)

@@ -225,7 +225,7 @@ class Game:
         self.screen.fill(SKY)
         self.level.draw(self.screen, cam, self.debug)
         if w.state != "dead" or int(w.dead_timer * 10) % 2 == 0:   # nhấp nháy khi chết
-            w.player.draw(self.screen, cam)
+            w.player.draw(self.screen, cam, dead=w.state == "dead")
 
         # Thông tin góc trên
         self.text(f"Thời gian: {w.elapsed:5.1f}s    Số lần chết: {w.deaths}", self.font, (20, 16))
