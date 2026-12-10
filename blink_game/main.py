@@ -238,8 +238,57 @@ class App:
         pygame.quit()
 
 
+def self_check():
+    """Chạy "GameChopMat.exe --kiem-tra" trên máy khác để xem bản đóng gói có đủ thứ không.
+    Không mở cửa sổ, không mở webcam. Kết quả ghi ra kiem_tra.txt cạnh file .exe / main.py."""
+    import glob
+    import traceback
+    import numpy as np
+    from level import Level
+
+    base = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else BASE_DIR
+    lines, ok = [], True
+
+    def check(name, fn):
+        nonlocal ok
+        try:
+            lines.append(f"ĐẠT  {name}: {fn()}")
+        except Exception:
+            ok = False
+            lines.append(f"LỖI  {name}:\n{traceback.format_exc()}")
+
+    def levels():
+        files = sorted(glob.glob(os.path.join(LEVELS_DIR, "*.json")))
+        for f in files:
+            Level(f)
+        return f"{len(files)} màn"
+
+    def mediapipe():
+        from blink_detector import EyeTracker
+        tracker = EyeTracker()
+        result = tracker.process(np.zeros((480, 640, 3), np.uint8), 0)
+        tracker.close()
+        return f"nạp model được, ảnh đen -> {result} (đúng: None, vì không có mặt)"
+
+    def font():
+        os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+        pygame.init()
+        from ui import load_font
+        return f"chữ 'Chớp mắt' rộng {load_font(20).size('Chớp mắt')[0]} px"
+
+    check("Màn chơi", levels)
+    check("MediaPipe", mediapipe)
+    check("Font tiếng Việt", font)
+    lines.append("KẾT QUẢ: " + ("ĐẠT" if ok else "CÓ LỖI"))
+    with open(os.path.join(base, "kiem_tra.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--kiem-tra" in args:
+        sys.exit(self_check())
     use_eye = EYE_ENABLED and "--no-eye" not in args
     paths = [a for a in args if not a.startswith("--")]
     app = App(use_eye=use_eye, calibrate_on_start=not paths)

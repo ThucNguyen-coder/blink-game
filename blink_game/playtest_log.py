@@ -19,8 +19,13 @@
 import csv
 import datetime
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Bản .exe: ghi log cạnh file .exe (xem giải thích trong save_data.py)
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DIR = os.path.join(BASE_DIR, "playtest_logs")
 COLUMNS = ["thoi_gian", "su_kien", "x", "y", "nguon", "chi_tiet"]
 

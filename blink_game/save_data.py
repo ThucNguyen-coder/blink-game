@@ -14,8 +14,14 @@
 import copy
 import json
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Khi chạy bằng file .exe (PyInstaller), code nằm trong thư mục _internal;
+# file lưu phải nằm cạnh file .exe để người chơi thấy và xoá được.
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_PATH = os.path.join(BASE_DIR, "save_data.json")
 
 DEFAULT_SETTINGS = {

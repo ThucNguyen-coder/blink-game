@@ -138,6 +138,23 @@ python tools/check_levels.py
 
 `test_scenes.py` tự chạy ở chế độ không cửa sổ, không loa. Muốn xem ảnh từng màn hình mà không mở game: `python test_scenes.py --screenshots thu_muc_anh`.
 
+## Đóng gói file .exe (gửi cho người không cài Python)
+
+```powershell
+pip install pyinstaller
+python tools/build_exe.py
+```
+
+Mất khoảng 5 phút. Kết quả nằm trong `dist/` (không đưa lên git):
+- `dist/GameChopMat/GameChopMat.exe`: game. Phải để nguyên cả thư mục `GameChopMat` (có thư mục `_internal` bên cạnh), không chép riêng file .exe đi.
+- `dist/GameChopMat.zip` (~150 MB): gửi file này cho người chơi thử hoặc đăng lên itch.io. Người chơi giải nén rồi mở `GameChopMat.exe`.
+
+Khi chạy, file lưu `save_data.json` và thư mục `playtest_logs/` được tạo **cạnh file .exe**.
+
+**Kiểm tra bản đóng gói trên máy khác:** mở PowerShell trong thư mục game và chạy `.\GameChopMat.exe --kiem-tra`. Game không mở cửa sổ, chỉ kiểm tra màn chơi, MediaPipe và font tiếng Việt, rồi ghi kết quả ra `kiem_tra.txt`. Nếu có dòng `LỖI`, gửi file đó cho dev chính.
+
+Script đã loại các thư viện lớn mà game không dùng (torch, scipy...). Thiếu bước này thì bản đóng gói nặng gần 1 GB. Sửa danh sách loại trừ trong `tools/build_exe.py` thì luôn chạy `--kiem-tra` lại, vì MediaPipe cần vài thư viện không ngờ tới (ví dụ matplotlib).
+
 ## Ý tưởng thiết kế quan trọng
 
 **1. Nguồn điều khiển tách rời nhân vật.** Nhân vật chỉ nhận hành động `"jump"`, không biết lệnh đến từ phím hay từ mắt. Ghép mắt vào game không phải sửa dòng nào trong `player.py`, `world.py` hay `level.py`. `App` đọc riêng phím và mắt mỗi khung hình (để log biết lệnh đến từ đâu) rồi đưa cho màn hình đang mở.
