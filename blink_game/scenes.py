@@ -17,12 +17,12 @@
 # ============================================================
 
 import json
-import math
-
 import pygame
 
 from settings import (WIDTH, HEIGHT, SKY, TEXT_COLOR, CAMERA_LEAD, NO_FACE_GRACE, COLORS)
 from level import Level
+from background import ParallaxBackground
+import assets
 from world import World, EV_JUMP, EV_DEATH, EV_RESPAWN, EV_CHECKPOINT, EV_COMPLETE
 from input_sources import JUMP
 from calibration import Calibration, DONE, FAILED
@@ -70,21 +70,34 @@ class Scene:
         pass
 
 
+_backdrop_bg = None
+
+
 def draw_backdrop(screen, t=0.0):
-    """Nền cho các màn hình menu: trời, mây trôi, dải cỏ, một nhân vật đang chạy."""
+    """Nền cho các màn hình menu: dùng chung nền parallax, ô đất/cỏ và ảnh nhân vật
+    với màn chơi (assets.py), nên khi Dev 2 thay ảnh thì menu cũng đổi theo."""
+    global _backdrop_bg
+    if _backdrop_bg is None:
+        _backdrop_bg = ParallaxBackground()
+    cam = t * 160                                   # "camera" trôi chậm sang phải
     screen.fill(SKY)
-    for i in range(5):
-        x = (i * 290 - t * 20 * (1 + i % 2)) % (WIDTH + 200) - 100
-        y = 90 + (i * 53) % 160
-        for dx, dy, r in ((0, 0, 28), (30, -12, 34), (64, 0, 26)):
-            pygame.draw.circle(screen, (235, 243, 252), (int(x + dx), y + dy), r)
-    pygame.draw.rect(screen, COLORS["ground"], (0, HEIGHT - 90, WIDTH, 90))
-    pygame.draw.rect(screen, COLORS["grass"], (0, HEIGHT - 100, WIDTH, 16))
-    px = int((t * 160) % (WIDTH + 80)) - 40
-    py = HEIGHT - 156 - int(abs(math.sin(t * 3)) * 40)
-    pygame.draw.rect(screen, (50, 50, 70), (px, py, 40, 56), border_radius=8)
-    pygame.draw.circle(screen, WHITE, (px + 30, py + 16), 5)
-    pygame.draw.circle(screen, WHITE, (px + 18, py + 16), 5)
+    _backdrop_bg.draw(screen, cam)
+
+    ground_top = HEIGHT - 100
+    for kind, y, h in (("ground", ground_top + 16, HEIGHT - ground_top - 16), ("grass", ground_top, 0)):
+        tile = assets.tile_set(kind)[0]
+        tw = tile.get_width()
+        off = int(cam) % tw
+        for x in range(-off, WIDTH, tw):
+            if h:   # đất: lặp cả theo chiều dọc
+                for yy in range(y, HEIGHT, tile.get_height()):
+                    screen.blit(tile, (x, yy))
+            else:
+                screen.blit(tile, (x, y))
+
+    frames = assets.frames("player/run")
+    img = frames[int(t * 12) % len(frames)]
+    screen.blit(img, img.get_rect(midbottom=(160, ground_top + 4)))
 
 
 class MenuBase(Scene):
