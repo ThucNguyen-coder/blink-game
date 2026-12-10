@@ -97,8 +97,13 @@ Hình webcam chỉ được xử lý ngay trên máy, không lưu lại và khô
 | `blink_detector.py` | Bộ nhận diện mắt (chép từ `blink_prototype`, từ giờ sửa ở đây) |
 | `calibration.py` | Màn hình hiệu chỉnh mắt và tiếng bíp |
 | `models/face_landmarker.task` | Model AI nhận diện khuôn mặt của Google MediaPipe |
-| `level.py` | Đọc màn chơi từ JSON (định dạng script Blender xuất ra), đổi toạ độ Blender sang pixel, vẽ tạm |
-| `player.py` | Nhân vật: tự chạy, trọng lực, nhảy, va chạm |
+| `level.py` | Đọc màn chơi từ JSON (định dạng script Blender xuất ra), đổi toạ độ Blender sang pixel, vẽ bằng ô ghép |
+| `player.py` | Nhân vật: tự chạy, trọng lực, nhảy, va chạm, hoạt ảnh (run/jump/fall/land/dead) |
+| `assets.py` | Nạp ảnh PNG trong `assets/` (có cache). Thiếu file thì tự vẽ ảnh tạm bằng code |
+| `background.py` | Nền parallax 3 lớp: trời, núi xa, đồi gần |
+| `assets/HUONG_DAN_ANH.md` | **Dành cho Dev 2**: danh sách ảnh cần render, kích thước, thiết lập camera Blender |
+| `tools/make_placeholder_assets.py` | Xuất ảnh tạm ra `assets/_mau/` để xem mẫu kích thước |
+| `tools/chup_man_hinh.py` | Chụp màn hình game không cần cửa sổ (vào `screenshots/`) và đo thời gian vẽ 1 khung |
 | `world.py` | Luật chơi: chết, hồi sinh, checkpoint, qua màn. **Không vẽ gì**, nên test được không cần cửa sổ |
 | `main.py` | `App`: cửa sổ, vòng lặp, webcam, âm thanh, file lưu, chồng các màn hình |
 | `scenes.py` | Các màn hình: menu chính, chọn màn, cài đặt, hiệu chỉnh mắt, chơi + tạm dừng, qua màn |
@@ -114,14 +119,15 @@ Hình webcam chỉ được xử lý ngay trên máy, không lưu lại và khô
 | `tools/check_levels.py` | Kiểm tra mọi màn trong `levels/`: dữ liệu, khối chồng nhau, bot qua màn, chỗ khó |
 | `tools/blender_export.py` | Script chạy trong Blender, xuất scene ra JSON (chưa chạy thử trên Blender) |
 | `tools/HUONG_DAN_BLENDER.md` | Hướng dẫn dựng màn bằng Blender cho Dev 2 |
+| `test_assets.py` | Kiểm thử phần ảnh: thiếu ảnh vẫn chạy, có ảnh thì dùng, hoạt ảnh đổi trạng thái đúng |
 | `test_eye_input.py` | Kiểm thử điều khiển bằng mắt với webcam giả (khoảng 10 giây) |
 | `test_gestures.py` | Kiểm thử logic nhận diện cử chỉ mắt |
 | `test_scenes.py` | Kiểm thử các màn hình không cần cửa sổ: chuyển màn hình, lưu/đọc, file hỏng, menu bằng mắt giả, log |
 
-Chạy cả 4 bộ kiểm thử sau mỗi lần sửa code:
+Chạy cả 5 bộ kiểm thử sau mỗi lần sửa code:
 
 ```powershell
-python test_gameplay.py; python test_eye_input.py; python test_gestures.py; python test_scenes.py
+python test_gameplay.py; python test_assets.py; python test_eye_input.py; python test_gestures.py; python test_scenes.py
 ```
 
 Sửa màn chơi hoặc `settings.py` (tốc độ, lực nhảy...) thì chạy thêm:

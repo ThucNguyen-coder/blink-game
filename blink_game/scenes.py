@@ -531,7 +531,7 @@ class PlayScene(Scene):
         c.fill(SKY)
         self.level.draw(c, cam, self.debug)
         if w.state != "dead" or int(w.dead_timer * 10) % 2 == 0:   # nhấp nháy khi chết
-            w.player.draw(c, cam)
+            w.player.draw(c, cam, dead=w.state == "dead")
         self.effects.draw(c, cam)
         if self.debug:
             pygame.draw.rect(c, (255, 0, 255), w.player.rect.move(-cam, 0), 1)
