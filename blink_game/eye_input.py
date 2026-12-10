@@ -126,6 +126,16 @@ class EyeInput(InputSource):
         if flag:
             self.poll(None)   # bỏ các lệnh cũ còn sót trong hàng đợi
 
+    def set_long_close_time(self, seconds):
+        """
+        Độ nhạy: phải nhắm bao lâu mới tính là nhảy. Giới hạn 0.2 - 0.5 giây.
+        Luồng webcam đọc biến này liên tục, nên phải đổi trong `with self.lock`.
+        """
+        seconds = max(0.2, min(0.5, float(seconds)))
+        with self.lock:
+            self.recognizer.long_close_time = seconds
+        return seconds
+
     def calibrate(self, open_left, closed_left, open_right, closed_right):
         with self.lock:
             return self.recognizer.calibrate(open_left, closed_left, open_right, closed_right)
