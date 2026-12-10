@@ -26,3 +26,4 @@ Thumbs.db
 
 # Kết quả lệnh --kiem-tra
 kiem_tra.txt
+*.spec
