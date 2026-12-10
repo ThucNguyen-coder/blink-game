@@ -12,32 +12,14 @@
 import os
 import sys
 
-import pygame
-
 from settings import HEIGHT, UNIT_PX, PLAYER_H
 from level import Level
 from world import World, EV_DEATH, EV_COMPLETE, EV_CHECKPOINT, EV_JUMP
 from input_sources import JUMP
+from bot import bot_wants_jump, DT   # bot dùng chung với tools/check_levels.py
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LEVEL_PATH = os.path.join(BASE_DIR, "levels", "level_01.json")
-DT = 1 / 60
-
-
-def bot_wants_jump(world):
-    """Bot rất ngây thơ: chỉ nhìn ngay trước mặt."""
-    p, lv = world.player, world.level
-    if not p.on_ground:
-        return False
-    # 1. Hố phía trước: không có đất dưới điểm cách mũi chân 6 pixel
-    foot = (p.rect.right + 6, p.rect.bottom + 2)
-    if not any(s.collidepoint(foot) for s in lv.solids):
-        return True
-    # 2. Gai hoặc tường trong khoảng 50 pixel phía trước, cùng độ cao với nhân vật
-    ahead = pygame.Rect(p.rect.right, p.rect.top, 50, p.rect.height - 2)
-    if ahead.collidelist(lv.hazards) != -1 or ahead.collidelist(lv.solids) != -1:
-        return True
-    return False
 
 
 def run(world, seconds, policy=lambda w: False):
