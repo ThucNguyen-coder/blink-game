@@ -202,3 +202,22 @@ Giới hạn với thông số hiện tại: hố rộng tối đa khoảng **3.
 - [ ] **Chơi thử bằng mắt thật.** Lệnh nhảy đến sau khoảng 0.3 giây kể từ lúc bắt đầu nhắm, nên phải nhắm **trước** mép hố. Nếu thấy quá khó, thử lần lượt: giảm `RUN_SPEED`, tăng `COYOTE_TIME`, hoặc giảm "Nhắm bao lâu để nhảy" trong Cài đặt (giảm quá thì chớp tự nhiên sẽ bị nhầm thành nhảy)
 - [ ] Mốc kiểm tra tuần 5: người ngoài nhóm chơi hết màn bằng mắt mà không cần ai hướng dẫn
 - [ ] Thay khối màu bằng ảnh PNG từ Blender (sửa `Level.draw` và `Player.draw`)
+
+## Bản web (chơi ngay trên trình duyệt)
+
+Mã nguồn ở `web/`: luật chơi (`js/core.js`) và nhận diện mắt (`js/eye.js`) được chuyển từ bản Python sang JavaScript. Màn chơi, ảnh và model dùng chung.
+
+```powershell
+python tools/build_web.py
+```
+```powershell
+node tools/kiem_tra_web.mjs
+```
+
+Lệnh đầu gom bản web vào `dist/web` (đưa nguyên thư mục này lên Cloudflare Pages). Lệnh sau cho bot chơi cả 5 màn.
+
+- Sửa màn chơi hoặc ảnh: chỉ cần build lại.
+- Sửa **thông số vật lý hoặc luật chơi**: phải sửa cả `settings.py` và `web/js/core.js`.
+- Webcam chỉ hoạt động trên địa chỉ `https` (hoặc `localhost`), không chạy khi mở thẳng file `index.html`.
+- Bản web chưa có: nhạc nền, hiệu ứng bụi/bọt nước, log chơi thử.
+- Thư viện MediaPipe được tải từ `cdn.jsdelivr.net`, nên người chơi cần có mạng.
